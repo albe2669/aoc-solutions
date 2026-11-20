@@ -48,6 +48,10 @@ fun main(args: Array<String>) {
         Day08()
       }
 
+      "09" -> {
+        Day09()
+      }
+
       else -> {
         System.err.println("Day $dayNumber not implemented yet")
         exitProcess(1)
