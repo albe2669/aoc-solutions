@@ -23,7 +23,7 @@ pub fn submit(year: &Year, day: u8, part: u8, answer: &str) -> i32 {
             let stdout = String::from_utf8_lossy(&o.stdout);
             eprint!("{}", String::from_utf8_lossy(&o.stderr));
             print!("{stdout}");
-            if stdout.contains("That's the right answer") {
+            if stdout.contains("That's the right answer") && part == 1 {
                 return read(year, day);
             }
             if o.status.success() {
