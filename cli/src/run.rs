@@ -63,6 +63,13 @@ pub fn exec(cfg: &CmdCfg, subst: &Subst, year_root: &Path, explicit_part: Option
     }
 }
 
+fn last_answer(line: &str) -> String {
+    match line.rfind(": ") {
+        Some(i) => line[i + 2..].trim().to_string(),
+        None => line.to_string(),
+    }
+}
+
 pub fn capture(
     cfg: &CmdCfg,
     subst: &Subst,
@@ -83,12 +90,13 @@ pub fn capture(
             print!("{}", String::from_utf8_lossy(&o.stdout));
             eprint!("{}", String::from_utf8_lossy(&o.stderr));
             if o.status.success() {
-                Ok(String::from_utf8_lossy(&o.stdout)
-                    .trim()
-                    .lines()
-                    .next_back()
-                    .unwrap_or("")
-                    .to_string())
+                Ok(last_answer(
+                    String::from_utf8_lossy(&o.stdout)
+                        .trim()
+                        .lines()
+                        .next_back()
+                        .unwrap_or(""),
+                ))
             } else {
                 Err(o.status.code().unwrap_or(1))
             }
