@@ -1,0 +1,11 @@
+year: 2016
+template:
+  dir: template/day-XX
+register:
+  file: src/Main.kt
+  pattern: "      \"{{day_padded}}\" -> { Day{{day_padded}}() }\n\n"
+  anchor: "      else -> {"
+run:
+  real: { command: "./gradlew", args: ["--offline", "--quiet", "run", "--args={{day_padded}} p1"], cwd: "." }
+  test: { command: "./gradlew", args: ["--offline", "--quiet", "run", "--args={{day_padded}} p1 --test"], cwd: "." }
+  unit: { command: "./gradlew", args: ["--offline", "test", "--tests", "Day{{day_padded}}Test"], cwd: "." }

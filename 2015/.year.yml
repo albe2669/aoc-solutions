@@ -1,0 +1,7 @@
+year: 2015
+template:
+  dir: template
+run:
+  real: { command: "v", args: ["run", "main.v", "p1"], cwd: "{{day_dir}}" }
+  test: { command: "v", args: ["run", "main.v", "p1", "-t"], cwd: "{{day_dir}}" }
+  unit: { command: "v", args: ["test", "main_test.v"], cwd: "{{day_dir}}" }

@@ -1,7 +1,7 @@
 import common.Reader
 
-class DayXX : common.Day {
-  override val name = "Day XX"
+class Day{{day_padded}} : common.Day {
+  override val name = "Day {{day}}"
 
   override fun part1(reader: Reader): String = reader.allString().trim()
 

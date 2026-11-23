@@ -3,7 +3,7 @@ module main
 import common
 
 struct Day {
-	name string = 'Day '
+	name string = 'Day {{day}}'
 }
 
 fn (d Day) part_1(mut reader common.Reader) string {

@@ -2,8 +2,8 @@ import common.Reader
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test
 
-class DayXXTest {
-  private val day = DayXX()
+class Day{{day_padded}}Test {
+  private val day = Day{{day_padded}}()
 
   @Test
   fun `part1 example`() {
