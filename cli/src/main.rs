@@ -36,7 +36,7 @@ enum Cmd {
     #[command(name = "ru", hide = true)]
     RunUnit,
     #[command(name = "rs", hide = true)]
-    RunSubmit { part: u8 },
+    RunSubmit { part: Option<u8> },
     /// Submit an answer
     #[command(alias = "s")]
     Submit { part: u8, answer: String },
@@ -146,6 +146,7 @@ fn real_main() -> i32 {
                 day,
                 year: year.year,
             };
+            let part = part.unwrap_or_else(|| run::detect_part(&year, day));
             match run::capture(&year.config.run.real, &subst, &year.root, Some(part)) {
                 Ok(answer) => submit::submit(&year, day, part, &answer),
                 Err(code) => code,
