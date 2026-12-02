@@ -1,0 +1,7 @@
+year: 2026
+template:
+  dir: template
+run:
+  real: { command: "odin", args: ["run", ".", "--", "p1"], cwd: "{{day_dir}}" }
+  test: { command: "odin", args: ["run", ".", "--", "p1", "-t"], cwd: "{{day_dir}}" }
+  unit: { command: "odin", args: ["test", "."], cwd: "{{day_dir}}" }
