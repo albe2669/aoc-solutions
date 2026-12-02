@@ -89,19 +89,9 @@ pub fn find_year() -> Result<Year, String> {
                 .map_err(|e| format!("cannot read {}: {e}", cfg_path.display()))?;
             let config: YearConfig = serde_yaml::from_str(&text)
                 .map_err(|e| format!("invalid {}: {e}", cfg_path.display()))?;
-            let year = dir
-                .file_name()
-                .and_then(|n| n.to_str())
-                .and_then(|n| n.parse::<u16>().ok())
-                .ok_or_else(|| format!("{} is not a year directory", dir.display()))?;
-            if let Some(cfg_year) = config.year {
-                if cfg_year != year {
-                    return Err(format!(
-                        "{}: year field {cfg_year} does not match directory name {year}",
-                        cfg_path.display()
-                    ));
-                }
-            }
+            let year = config
+                .year
+                .ok_or_else(|| format!("{}: missing year field", cfg_path.display()))?;
             let day = current_day(&dir);
             return Ok(Year {
                 root: dir,
