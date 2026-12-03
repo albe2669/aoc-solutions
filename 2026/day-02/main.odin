@@ -38,9 +38,9 @@ part_1 :: proc(r: ^common.Reader) -> string {
 part_2 :: proc(r: ^common.Reader) -> string {
   instruction, _ := common.next_line(r)
 
-  instructs := make(map[u8]int)
+  instructs := common.Counter(u8){}
   for i in 0..<len(instruction) {
-    instructs[instruction[i]] += 1
+    common.counter_add(&instructs, instruction[i])
   }
 
   cur_color := pattern[0]
@@ -49,7 +49,7 @@ part_2 :: proc(r: ^common.Reader) -> string {
   for {
     best_dist := 0
     best_color := u8(0)
-    for k, v in instructs {
+    for k, v in instructs.items {
       if v == 0 {
         continue
       }
@@ -66,8 +66,7 @@ part_2 :: proc(r: ^common.Reader) -> string {
 
     length += best_dist
     cur_color = best_color
-    instructs[best_color] -= 1
-
+    common.counter_add(&instructs, best_color, -1)
   }
 
   return fmt.aprintf("%d", length)

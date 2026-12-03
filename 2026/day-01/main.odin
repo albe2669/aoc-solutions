@@ -3,41 +3,22 @@ package main
 import "core:fmt"
 import "../common"
 
-Entry :: struct {
-	id:    int,
-	count: int,
-}
-
 solve :: proc(r: ^common.Reader, least: bool) -> string {
-	counts := make(map[int]int)
-	defer delete(counts)
+	c := common.Counter(int){}
+	defer delete(c.items)
 
 	for {
 		id, ok := common.next_int(r)
 		if !ok {
 			break
 		}
-		counts[id] += 1
+		common.counter_add(&c, id)
 	}
 
-	val := max(int) if least else 0
-	top := [3]Entry{{count = val}, {count = val}, {count = val}}
+	top := common.counter_top_k(&c, 3, least)
+	defer delete(top)
 
-	for id, count in counts {
-		entry := Entry{id, count}
-		better :: proc(a, b: int, least: bool) -> bool {
-			return a < b if least else a > b
-		}
-		if better(count, top[0].count, least) {
-			top = {entry, top[0], top[1]}
-		} else if better(count, top[1].count, least) {
-			top = {top[0], entry, top[1]}
-		} else if better(count, top[2].count, least) {
-			top = {top[0], top[1], entry}
-		}
-	}
-
-	product := top[0].id * top[1].id * top[2].id
+	product := top[0].key * top[1].key * top[2].key
 	return fmt.aprintf("%d", product)
 }
 
