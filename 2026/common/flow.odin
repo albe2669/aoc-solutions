@@ -1,7 +1,5 @@
 package common
 
-import "core:fmt"
-
 // Dinic's algorithm. Nodes are 0..n-1; parallel edges allowed.
 Flow_Edge :: struct {
 	to:  int,
@@ -35,6 +33,7 @@ flow_bfs_levels :: proc(g: ^Flow_Graph, s, t: int, level: []int) -> bool {
 	}
 	level[s] = 0
 	queue: [dynamic]int
+	defer delete(queue)
 	append(&queue, s)
 	for head := 0; head < len(queue); head += 1 {
 		u := queue[head]
@@ -69,9 +68,11 @@ flow_send :: proc(g: ^Flow_Graph, u, t: int, f: int, level: []int, iter: []int) 
 max_flow :: proc(g: ^Flow_Graph, s, t: int) -> int {
 	n := len(g.graph)
 	level := make([]int, n)
+	defer delete(level)
 	total := 0
 	for flow_bfs_levels(g, s, t, level) {
 		iter := make([]int, n)
+		defer delete(iter)
 		for {
 			f := flow_send(g, s, t, 1_000_000_000_000, level, iter)
 			if f == 0 {

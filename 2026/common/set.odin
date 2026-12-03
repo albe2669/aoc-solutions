@@ -21,9 +21,21 @@ set_len :: proc(s: ^Set($K)) -> int {
 }
 
 set_to_slice :: proc(s: ^Set($K)) -> []K {
-	out := make([]K, 0, len(s.items))
-	for k, _ in s.items {
-		append(&out, k)
-	}
-	return out
+  items := s.items
+	out := make([]K, len(items))
+
+  i := 0
+  for k, _ in items {
+    out[i] = k
+    i += 1
+  }
+  return out
+}
+
+set_from_slice :: proc(items: []$K) -> Set(K) {
+  s := Set(K){items = make(map[K]bool)}
+  for _, k in items {
+    set_add(&s, k)
+  }
+  return s
 }

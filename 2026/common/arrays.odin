@@ -9,12 +9,20 @@ permutations :: proc(items: []$T) -> [dynamic][]T {
 	}
 	for i, v in items {
 		rest: [dynamic]T
+		defer delete(rest)
 		for j, w in items {
 			if j != i {
 				append(&rest, w)
 			}
 		}
-		for perm in permutations(rest[:]) {
+		sub := permutations(rest[:])
+		defer {
+			for perm in sub {
+				delete(perm)
+			}
+			delete(sub)
+		}
+		for perm in sub {
 			p: [dynamic]T
 			append(&p, v)
 			for x in perm {
@@ -38,7 +46,14 @@ combinations :: proc(items: []$T, r: int) -> [dynamic][]T {
 	}
 	for i := 0; i <= len(items) - r; i += 1 {
 		v := items[i]
-		for comb in combinations(items[i + 1:], r - 1) {
+		sub := combinations(items[i + 1:], r - 1)
+		defer {
+			for comb in sub {
+				delete(comb)
+			}
+			delete(sub)
+		}
+		for comb in sub {
 			c: [dynamic]T
 			append(&c, v)
 			for x in comb {

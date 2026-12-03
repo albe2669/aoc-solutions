@@ -52,6 +52,12 @@ dijkstra :: proc(
 ) -> map[K]W where intrinsics.type_is_integer(W) ||
 	intrinsics.type_is_float(W) {
 	adj := make(map[K][dynamic]Edge(K, W))
+	defer {
+		for _, edges in adj {
+			delete(edges)
+		}
+		delete(adj)
+	}
 	for e in g.edges {
 		if edges, ok := &adj[e.from]; ok {
 			append(edges, e)
@@ -69,6 +75,7 @@ dijkstra :: proc(
 	dist[source] = 0
 
 	visited := make(map[K]bool)
+	defer delete(visited)
 	for {
 		found := false
 		best_d: W
@@ -102,6 +109,7 @@ dijkstra :: proc(
 // Kahn's algorithm. Returns (topological order, nodes stuck on a cycle).
 graph_kahn :: proc($K: typeid, g: ^Graph(K, bool)) -> ([]K, []K) {
 	indeg := make(map[K]int)
+	defer delete(indeg)
 	for n, _ in g.nodes {
 		indeg[n] = 0
 	}
@@ -110,6 +118,7 @@ graph_kahn :: proc($K: typeid, g: ^Graph(K, bool)) -> ([]K, []K) {
 	}
 
 	queue: [dynamic]K
+	defer delete(queue)
 	for n, _ in g.nodes {
 		if indeg[n] == 0 {
 			append(&queue, n)
@@ -140,11 +149,14 @@ graph_kahn :: proc($K: typeid, g: ^Graph(K, bool)) -> ([]K, []K) {
 }
 
 graph_has_cycle :: proc($K: typeid, g: ^Graph(K, bool)) -> bool {
-	_, leftover := graph_kahn(K, g)
+	order, leftover := graph_kahn(K, g)
+	defer delete(order)
+	defer delete(leftover)
 	return len(leftover) > 0
 }
 
 graph_topo_sort :: proc($K: typeid, g: ^Graph(K, bool)) -> ([]K, bool) {
 	order, leftover := graph_kahn(K, g)
+	defer delete(leftover)
 	return order, len(leftover) == 0
 }
