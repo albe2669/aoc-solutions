@@ -4,18 +4,6 @@ import "core:fmt"
 import "core:strings"
 import "../common"
 
-find_squares :: proc(grid: [][]bool, x: int, y: int) -> int {
-  count := 0
-  // x,y contains a tree. So searh out left and right to check for every square that exists with this tree as the top left corner.
-  for s in 1..<min(len(grid) - y, len(grid[0]) - x) {
-    if grid[y + s][x] && grid[y][x + s] && grid[y + s][x + s] {
-      count += 1
-    }
-  }
-
-  return count
-}
-
 part_1 :: proc(r: ^common.Reader) -> string {
   defer free_all()
   lines := strings.split(common.all_string(r), "\n")
@@ -30,10 +18,21 @@ part_1 :: proc(r: ^common.Reader) -> string {
   }
 
   total := 0
-  for row, y in grid {
-    for cell, x in row {
-      if cell {
-        total += find_squares(grid, x, y)
+  for x in 0..<length {
+    for y1 in 0..<length {
+      if !grid[y1][x] {
+        continue
+      }
+
+      for y2 in y1+1..<length {
+        if !grid[y2][x] {
+          continue
+        }
+
+        d := y2 - y1
+        if x + d < length && grid[y2][x + d] && grid[y1][x + d] {
+          total += 1
+        }
       }
     }
   }
@@ -42,39 +41,49 @@ part_1 :: proc(r: ^common.Reader) -> string {
 }
 
 Point :: struct {x, y: int}
-Square :: struct {a, b, c, d: Point}
+
+is_tree :: proc(grid: [][]bool, p: Point) -> bool {
+  if p.x < 0 || p.x >= len(grid[0]) || p.y < 0 || p.y >= len(grid) {
+    return false
+  }
+
+  return grid[p.y][p.x]
+}
 
 part_2 :: proc(r: ^common.Reader) -> string {
   defer free_all()
   lines := strings.split(common.all_string(r), "\n")
   length := len(lines[0])
-  points := common.Set(Point){items = make(map[Point]bool)}
 
-  for line, y in lines {
-    for c, x in line {
+  grid := make([][]bool, len(lines))
+  points := make([dynamic]Point)
+
+  for line, i in lines {
+    grid[i] = make([]bool, length)
+    for c, j in line {
       if c == '#' {
-        common.set_add(&points, Point{x, y})
+        grid[i][j] = true
+        append(&points, Point{j, i})
       }
     }
   }
 
   squares := 0
-  diagonals := common.combinations(common.set_to_slice(&points), 2)
-  for comb in diagonals {
-    a := comb[0]
-    b := comb[1]
+  for i in 0..<len(points) {
+    for j in i+1..<len(points) {
+      a, b := points[i], points[j]
 
-    dx := b.x - a.x
-    dy := b.y - a.y
-    if (a.x + b.x + a.y + b.y) % 2 != 0 {
-        continue
-    }
-    c := Point{(a.x + b.x + dy) / 2, (a.y + b.y - dx) / 2}
-    d := Point{(a.x + b.x - dy) / 2, (a.y + b.y + dx) / 2}
+      dx := b.x - a.x
+      dy := b.y - a.y
+      if (a.x + b.x + a.y + b.y) % 2 != 0 {
+          continue
+      }
+      c := Point{(a.x + b.x + dy) / 2, (a.y + b.y - dx) / 2}
+      d := Point{(a.x + b.x - dy) / 2, (a.y + b.y + dx) / 2}
 
-    if common.set_has(&points, c) && common.set_has(&points, d) {
-      square := Square{a, b, c, d}
-      squares += 1
+      if is_tree(grid, c) && is_tree(grid, d) {
+        squares += 1
+      }
     }
   }
 
